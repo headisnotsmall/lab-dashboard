@@ -74,7 +74,9 @@ function parseRam(output: string): string {
       const sizeMB = b.match(/Size:\s+(\d+)\s+MB/)
       const type = b.match(/Device Type:\s+(\S+)/)
       const mod = b.match(/Module Type:\s+(\S+)/)
-      const spd = b.match(/(?:Configured (?:Memory |Clock )?)?Speed:\s+(\d+)\s*(MT\/s|MHz)/)
+      // 優先取 DIMM 可容許最高速度（SMBIOS Type 17 "Speed"），沒有才退回實際運作速度（Configured）
+      const spd = b.match(/(?:^|\n)[ \t]*Speed:\s+(\d+)\s*(MT\/s|MHz)/)
+        ?? b.match(/Configured (?:Memory |Clock )?Speed:\s+(\d+)\s*(MT\/s|MHz)/)
       const mfr = b.match(/Manufacturer:\s+(.+)/)
       if (!sizeMB || !type) return null
       return {
